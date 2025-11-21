@@ -1,6 +1,6 @@
 # aiomoto Research Notes — Moto & aiobotocore
 
-Last updated: 2025-11-20
+Last updated: 2025-11-21
 
 ## Project Goal Refresher
 
@@ -69,15 +69,22 @@ Last updated: 2025-11-20
 
 ---
 
-## Proposed Architecture (summary)
+## Architecture (current)
 
-1. **Context manager**: expose `mock_aws()` that works for both `with` and
-   `async with`, internally wrapping Moto's own context and tracking nested
-   enters.
-2. **Patch module**: apply patches when the context starts (stubber
-   registration, response adapters, HTTP guardrails) and remove them on exit.
-3. **Version gate**: pin Moto + aiobotocore versions and document a
-   compatibility table for each aiomoto release.
+1. **Context manager**: `aiomoto.mock_aws()` is a thin wrapper over Moto's
+   `mock_aws` that supports both sync and async `with` blocks, tracks nesting,
+   and activates patches once per outermost enter.
+2. **Patch layers**: modular patchers live in `aiomoto.patches.*`:
+   - `core` registers Moto's `botocore_stubber` on aiobotocore emitters,
+     guards `_send` to block real HTTP, and adapts Moto `AWSResponse` to
+     `AioAWSResponse` with async streaming (`_AioBytesIOAdapter`).
+   - `aioboto3` adds a resource shim so `Session.resource("s3")` returns
+     async-aware resources while sharing Moto state with boto3/aiobotocore.
+3. **Extensibility**: per-service shims/tests should mirror Moto's layout
+   (e.g., `patches/s3.py`, `tests/s3/…`) to avoid a single monolithic module
+   as coverage grows.
+4. **Version gate (planned)**: document tested version triples; emit friendly
+   import-time warnings when outside the known-good matrix.
 
 ---
 
@@ -103,11 +110,11 @@ Each task ports a narrow slice of Moto's test suite and wires every layer
 2. Port the Moto bucket tests to `tests/test_s3_async.py`, including the
    negative `NoSuchBucket` case.
 
-- **Status (2025-11-20)**: Implemented. `mock_aws` now supports sync + async,
+- **Status (2025-11-21)**: Implemented. `mock_aws` now supports sync + async,
   registers Moto's `botocore_stubber` on aiobotocore, adapts `AWSResponse` to
   `AioAWSResponse`, and hard-fails if `_send` is reached. Tests cover
   boto3↔aiobotocore bucket visibility and the `NoSuchBucket` error path.
-  Aioboto3 *clients* work via the same shim; resources are tracked under V5.
+  Aioboto3 clients and resources share the same state through the shim layer.
 
 ### Task V2 – S3 object IO + streaming bodies
 
@@ -147,11 +154,11 @@ Each task ports a narrow slice of Moto's test suite and wires every layer
 - **Work**:
   1. Add a fixture that creates an aioboto3 session inside `mock_aws()`.
   2. Port bucket/object smoke tests using resource-style calls.
-- **Status (2025-11-20)**: Aioboto3 *client* parity achieved implicitly through
-    the AioBotocore patcher and a dedicated client-session test. Resource APIs
-    remain pending; current tests mark resource sharing as skipped because
-    `aioboto3.Session.resource` expects synchronous clients. A dedicated resource
-    shim (or vendored resource creator) is still needed.
+- **Status (2025-11-21)**: Implemented via a shim in `aiomoto.patches.aioboto3`
+    that wraps `Session.resource` to return async-aware resources backed by
+    Motor state. Tests now exercise aioboto3 resource bucket CRUD in lockstep
+    with boto3/aiobotocore. Keep this shim modular so future services can plug
+    in per-service resource helpers without inflating a single file.
 
 ### Task V6 – Compatibility tooling
 
@@ -198,6 +205,10 @@ slices.
   usage stable enough or whether aiomoto should vendor key bits.
 - **Thread safety**: Moto is lightly tested for concurrent writes. Provide
   guidance for users who run many async tasks simultaneously.
+- **Version matrix**: publish tested triples (python/moto/aiobotocore/
+  aioboto3) and enforce soft guards at import time.
+- **Service shims**: as coverage expands, add per-service patch modules and
+  mirror Moto's test tree to keep files short and comparable.
 - **Reset granularity**: explore exposing helper utilities that reset a single
   service backend without tearing down the entire context.
 - **Error surface**: decide how to detect and warn when users try to mix raw
