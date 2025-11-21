@@ -116,51 +116,41 @@ Each task ports a narrow slice of Moto's test suite and wires every layer
   boto3↔aiobotocore bucket visibility and the `NoSuchBucket` error path.
   Aioboto3 clients and resources share the same state through the shim layer.
 
-### Task V2 – S3 object IO + streaming bodies
+### Task V2 – S3 object IO + streaming bodies (client + resource)
 
 - **Moto reference**: `tests/test_s3/test_s3.py::test_empty_key` and
     `::test_empty_key_set_on_existing_key`.
 - **Goal**: validate async `put_object`/`get_object` flows, including content
-    length tracking and overwrites.
+    length tracking and overwrites, for both aioboto3 resources and clients.
 - **Work**:
   1. Extend the response wrapper to expose async streaming reads.
-  2. Add async tests for empty payloads, rewrites, and metadata checks.
-  3. Verify sync boto3 reads objects created by async clients.
+  2. Add async tests (client + resource) for empty payloads, rewrites, and
+     metadata checks.
+  3. Verify sync boto3 reads objects created by async clients/resources and
+     vice versa.
 
-### Task V3 – S3 list/prefix behaviour
+### Task V3 – S3 list/prefix behaviour (client + resource)
 
 - **Moto reference**: `tests/test_s3/test_s3.py::test_key_name_encoding_in_listing`.
 - **Goal**: ensure async list operations (including `Delimiter`, `EncodingType`
-    params) work through aiomoto.
+    params) work through aiomoto for both clients and resources.
 - **Work**:
   1. Confirm response headers are preserved so aiobotocore parsers behave.
-  2. Port the key-encoding test using async list operations.
+  2. Port the key-encoding test using async list operations (client + resource).
 
-### Task V4 – DynamoDB table + CRUD smoke
+### Task V4 – DynamoDB table + CRUD smoke (client + resource)
 
 - **Moto reference**: `tests/test_dynamodb/test_dynamodb.py::test_create_table`
     and `::test_put_get_item`.
 - **Goal**: create `tests/test_dynamodb_async.py` covering table creation,
-    describe, and put/get operations that share state with boto3.
+    describe, and put/get operations that share state with boto3, across both
+    aiobotocore/aioboto3 clients and resources.
 - **Work**:
   1. Ensure DynamoDB routing within the context handles regional backends.
-  2. Port create-table and CRUD tests, including error propagation for missing
-     tables.
+  2. Port create-table and CRUD tests (client + resource), including error
+     propagation for missing tables.
 
-### Task V5 – aioboto3 resource coverage
-
-- **Moto reference**: reuse V1–V3 scenarios via `aioboto3.Session().resource("s3")`.
-- **Goal**: prove aioboto3 resource APIs inherit the adapter behaviour.
-- **Work**:
-  1. Add a fixture that creates an aioboto3 session inside `mock_aws()`.
-  2. Port bucket/object smoke tests using resource-style calls.
-- **Status (2025-11-21)**: Implemented via a shim in `aiomoto.patches.aioboto3`
-    that wraps `Session.resource` to return async-aware resources backed by
-    Motor state. Tests now exercise aioboto3 resource bucket CRUD in lockstep
-    with boto3/aiobotocore. Keep this shim modular so future services can plug
-    in per-service resource helpers without inflating a single file.
-
-### Task V6 – Compatibility tooling
+### Task V5 – Compatibility tooling
 
 - Document version triplets in the README and enforce them at import time with
   friendly errors.
