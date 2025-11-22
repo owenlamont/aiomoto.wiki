@@ -157,6 +157,10 @@ Each task ports a narrow slice of Moto's test suite and wires every layer
   1. Ensure DynamoDB routing within the context handles regional backends.
   2. Port create-table and CRUD tests (client + resource), including error
      propagation for missing tables.
+- **Status (2025-11-22)**: Implemented. Added async tests for create/describe and
+  put/get via aiobotocore and aioboto3 resources while boto3 shares the same
+  regional backends. Coverage includes missing-table errors, partition+sort keys,
+  LSI/GSI definitions, and sync→async visibility for items.
 
 ### Task V5 – Secrets Manager (client + resource)
 
