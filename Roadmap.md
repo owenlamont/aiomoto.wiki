@@ -142,6 +142,9 @@ Each task ports a narrow slice of Moto's test suite and wires every layer
 - **Work**:
   1. Confirm response headers are preserved so aiobotocore parsers behave.
   2. Port the key-encoding test using async list operations (client + resource).
+- **Status (2025-11-22)**: Implemented. Async aiobotocore/aioboto3 client and resource
+  listings share Moto state with boto3; odd key bytes and prefix + Delimiter +
+  EncodingType=url are preserved and parsed without leaking real HTTP.
 
 ### Task V4 – DynamoDB table + CRUD smoke (client + resource)
 
@@ -155,7 +158,19 @@ Each task ports a narrow slice of Moto's test suite and wires every layer
   2. Port create-table and CRUD tests (client + resource), including error
      propagation for missing tables.
 
-### Task V5 – Compatibility tooling
+### Task V5 – Secrets Manager (client + resource)
+
+- **Moto reference**: `tests/test_secretsmanager/test_secretsmanager.py` basics.
+- **Goal**: support creating, listing, getting, and deleting secrets via
+    aiobotocore/aioboto3 clients and resources while sharing Moto state with
+    boto3.
+- **Work**:
+  1. Ensure secret value bytes/strings round-trip across sync and async clients.
+  2. Cover version staging labels and deletion recovery window handling where
+     Moto implements them.
+  3. Keep real-HTTP guard intact for Secrets Manager endpoints.
+
+### Task V6 – Compatibility tooling
 
 - Document version triplets in the README and enforce them at import time with
   friendly errors.
