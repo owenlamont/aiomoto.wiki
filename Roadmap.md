@@ -124,10 +124,15 @@ Each task ports a narrow slice of Moto's test suite and wires every layer
     length tracking and overwrites, for both aioboto3 resources and clients.
 - **Work**:
   1. Extend the response wrapper to expose async streaming reads.
-  2. Add async tests (client + resource) for empty payloads, rewrites, and
-     metadata checks.
-  3. Verify sync boto3 reads objects created by async clients/resources and
-     vice versa.
+ 2. Add async tests (client + resource) for empty payloads, rewrites, and
+    metadata checks.
+ 3. Verify sync boto3 reads objects created by async clients/resources and
+    vice versa.
+
+- **Status (2025-11-22)**: Implemented. aiomoto wraps Moto responses for
+  aiobotocore streaming, materializes async request bodies before stubber
+  dispatch, and tests cover empty payloads, overwrites, metadata, streaming
+  iteration, and sync↔async visibility across client and resource APIs.
 
 ### Task V3 – S3 list/prefix behaviour (client + resource)
 
