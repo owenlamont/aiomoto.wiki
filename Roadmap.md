@@ -174,11 +174,6 @@ Each task ports a narrow slice of Moto's test suite and wires every layer
      Moto implements them.
   3. Keep real-HTTP guard intact for Secrets Manager endpoints.
 
-### Task V6 – Compatibility tooling
-
-- Document version triplets in the README and enforce them at import time with
-  friendly errors.
-
 ---
 
 ## Issue Draft – V1: S3 bucket smoke
