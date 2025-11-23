@@ -194,8 +194,18 @@ Each task ports a narrow slice of Moto's test suite and wires every layer
      sees the same state.
   3. Assert real HTTP guard triggers if SES traffic tries to escape mocks.
   4. Document supported SES operations and any Moto gaps in `README`/wiki.
-- **Status (2025-11-23)**: Planned. Outline agreed; implementation and tests to
-  be added next.
+- **Status (2025-11-23)**: Implemented. Async tests for `send_email`,
+  `send_raw_email`, `verify_email_identity`, and identity listing now run
+  through aiobotocore/aioboto3 clients sharing Moto state with boto3, and real
+  HTTP guard remains in place. README/wiki updated accordingly.
+
+### Tooling & Maintenance
+
+- **Dependency upgrade automation (2025-11-23)**: Added GitHub workflow that
+  temporarily loosens aiobotocore/aioboto3/moto pins, runs `uv sync --upgrade
+  --all-extras`, repins to the resolved versions (including boto3-stubs[full]),
+  and refreshes `uv.lock` before opening a PR. Keeps mainline pins strict while
+  still exploring new compatible releases.
 
 ---
 
