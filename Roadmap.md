@@ -78,8 +78,6 @@ Last updated: 2025-11-23
    - `core` registers Moto's `botocore_stubber` on aiobotocore emitters,
      guards `_send` to block real HTTP, and adapts Moto `AWSResponse` to
      `AioAWSResponse` with async streaming (`_AioBytesIOAdapter`).
-   - `aioboto3` adds a resource shim so `Session.resource("s3")` returns
-     async-aware resources while sharing Moto state with boto3/aiobotocore.
 3. **Extensibility**: per-service shims/tests should mirror Moto's layout
    (e.g., `patches/s3.py`, `tests/s3/…`) to avoid a single monolithic module
    as coverage grows.
