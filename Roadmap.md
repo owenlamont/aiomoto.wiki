@@ -1,6 +1,6 @@
 # aiomoto Research Notes — Moto & aiobotocore
 
-Last updated: 2025-11-23
+Last updated: 2025-11-26
 
 ## Project Goal Refresher
 
@@ -204,6 +204,9 @@ Each task ports a narrow slice of Moto's test suite and wires every layer
   --all-extras`, repins to the resolved versions (including boto3-stubs[full]),
   and refreshes `uv.lock` before opening a PR. Keeps mainline pins strict while
   still exploring new compatible releases.
+- **S3 streaming compatibility (2025-11-26)**: Fixed `_AioBytesIOAdapter` to
+  expose `close`/async context methods expected by s3fs and added s3fs to the
+  dev dependency set with an integration test to guard the behaviour.
 
 ---
 
