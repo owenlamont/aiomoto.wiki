@@ -1,6 +1,6 @@
 # aiomoto Research Notes — Moto & aiobotocore
 
-Last updated: 2025-11-26
+Last updated: 2025-11-28
 
 ## Project Goal Refresher
 
@@ -160,42 +160,14 @@ Each task ports a narrow slice of Moto's test suite and wires every layer
   regional backends. Coverage includes missing-table errors, partition+sort keys,
   LSI/GSI definitions, and sync→async visibility for items.
 
-### Task V5 – Secrets Manager (client + resource)
+### Release 0.0.7 highlights (2025-11-28)
 
-- **Moto reference**: `tests/test_secretsmanager/test_secretsmanager.py` basics.
-- **Goal**: support creating, listing, getting, and deleting secrets via
-    aiobotocore/aioboto3 clients and resources while sharing Moto state with
-    boto3.
-- **Work**:
-  1. Ensure secret value bytes/strings round-trip across sync and async clients.
-  2. Cover version staging labels and deletion recovery window handling where
-     Moto implements them.
-  3. Keep real-HTTP guard intact for Secrets Manager endpoints.
-
-- **Status (2025-11-22)**: Implemented. Async secrets creation/list/get/delete
-  via aiobotocore/aioboto3 now shares Moto state with boto3. Coverage includes
-  string/bytes payloads, staging labels, deletion with recovery windows, and
-  hard fails on attempted real HTTP.
-
-### Task V6 – SES outbound email + identity verification (client)
-
-- **Moto reference**: `tests/test_ses/test_ses.py` happy-path send/verify cases.
-- **Goal**: add SES mocking so async clients can send emails and verify
-    identities through aiomoto while sharing state with boto3, with no live
-    network calls.
-- **Work**:
-  1. Patch aiomoto to route SES operations through Moto backends and wrap
-     responses as async-friendly `AioAWSResponse` instances (including message
-     IDs and metadata).
-  2. Add async tests for `send_email`, `send_raw_email`, `verify_email_identity`
-     (and listing/confirmation flows where Moto supports them), ensuring boto3
-     sees the same state.
-  3. Assert real HTTP guard triggers if SES traffic tries to escape mocks.
-  4. Document supported SES operations and any Moto gaps in `README`/wiki.
-- **Status (2025-11-23)**: Implemented. Async tests for `send_email`,
-  `send_raw_email`, `verify_email_identity`, and identity listing now run
-  through aiobotocore/aioboto3 clients sharing Moto state with boto3, and real
-  HTTP guard remains in place. README/wiki updated accordingly.
+- Enforced in-process moto only: `mock_aws` now raises if moto server or proxy
+  mode is enabled; README documents the constraint.
+- Test/lint workflow standardized on `pytest -n logical` and added
+  `pytest-randomly`, `pytest-xdist[psutil]` to dev deps.
+- Pruned long-tail moto service ports; retained a slim canary/shim suite with
+  100% branch coverage.
 
 ### Tooling & Maintenance
 
