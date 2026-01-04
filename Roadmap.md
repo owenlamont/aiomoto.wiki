@@ -1,6 +1,6 @@
 # aiomoto Roadmap
 
-Last updated: 2026-01-03
+Last updated: 2026-01-04
 
 ## Project Goals
 
@@ -15,7 +15,7 @@ Last updated: 2026-01-03
   start/stop, and environment preservation.
 - ✅ Auto-endpoint injection for boto3/aiobotocore/aioboto3/s3fs with
   `auto_endpoint=force|if_missing|disabled`.
-- ⏳ Pandas shim for S3 (optional, server mode).
+- ✅ Pandas shim for S3 (optional, server mode).
 - ⏳ Polars shim for S3 (optional, server mode).
 - ⏳ Optional dependency groups and CI matrix for integrations.
 - ⏳ Documentation wrap-up and limitations.
